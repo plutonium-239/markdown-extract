@@ -1,0 +1,28 @@
+name: Release Linux
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: Release Linux
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Verify package builds
+        run: cargo build --verbose --bin markdown-extract --message-format json --release
+      - name: Run tests
+        run: cargo test --verbose
+
+      - name: Calculate SHA256 digest of release artifact
+        run: sha256sum target/release/markdown-extract
+
+      - name: Create release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: target/release/markdown-extract
+          name: Release ${{ github.ref_name }}
+          tag_name: ${{ github.ref }}
+          token: ${{ secrets.GITHUB_TOKEN }}
